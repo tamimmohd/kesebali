@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Honest Question</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#232526,#414345);
+    color: white;
+    text-align: center;
+    padding: 40px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.08);
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 420px;
+    margin: auto;
+    backdrop-filter: blur(10px);
+  }
+
+  h1 {
+    font-size: 22px;
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-bottom: 20px;
+  }
+
+  button.option {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    background: white;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  button.option.selected {
+    background: #7f5af0;
+    color: white;
+  }
+
+  textarea {
+    width: 100%;
+    height: 90px;
+    border-radius: 12px;
+    padding: 10px;
+    border: none;
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  button.submit {
+    margin-top: 15px;
+    background: #7f5af0;
+    color: white;
+  }
+
+  #status {
+    margin-top: 15px;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>What do you think…<br>why is Tamim so attached to you?</h1>
+  <p>Choose what feels true. Then say what you want to say.</p>
+
+  <div id="options">
+    <button class="option" onclick="select(this,'Because I make him feel safe')">Because I make him feel safe</button>
+    <button class="option" onclick="select(this,'Because I understand him')">Because I understand him</button>
+    <button class="option" onclick="select(this,'Because he sees a future with me')">Because he sees a future with me</button>
+    <button class="option" onclick="select(this,'Because he just loves me')">Because he just loves me</button>
+    <button class="option" onclick="select(this,'I don’t know, but it’s real')">I don’t know, but it’s real</button>
+  </div>
+
+  <textarea id="comment" placeholder="Say what you want to say…"></textarea>
+
+  <button class="option submit" onclick="submitAnswer()">Submit</button>
+
+  <div id="status"></div>
+</div>
+
+<script>
+let selectedAnswer = "";
+
+function select(button, value) {
+  selectedAnswer = value;
+
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.classList.remove("selected");
+  });
+
+  button.classList.add("selected");
+}
+
+function submitAnswer() {
+  const comment = document.getElementById("comment").value;
+
+  if (!selectedAnswer) {
+    document.getElementById("status").innerText = "Please select an option first.";
+    return;
+  }
+
+  if (!comment.trim()) {
+    document.getElementById("status").innerText = "Please leave a comment.";
+    return;
+  }
+
+  fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    body: JSON.stringify({
+      access_key: "4aa0d5a8-2961-4d10-8b66-4239c8bb26f9",
+      subject: "Why is Tamim attached?",
+      selected_option: selectedAnswer,
+      comment: comment
+    })
+  }).then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        document.getElementById("status").innerText = "Submitted.";
+      } else {
+        document.getElementById("status").innerText = "Something went wrong.";
+      }
+    });
+}
+</script>
+
+</body>
+</html>
